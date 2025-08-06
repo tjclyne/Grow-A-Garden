@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow Your Garden</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: #2E8B57;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.9);
+            padding: 15px 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #2E8B57;
+        }
+        
+        .tools {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tool-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tool-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .tool-btn.active {
+            background: #FF6B6B;
+            transform: scale(1.05);
+        }
+        
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(139, 69, 19, 0.3);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .plot {
+            width: 80px;
+            height: 80px;
+            background: #8B4513;
+            border: 3px solid #654321;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .plot:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .plot.watered {
+            background: #5D4037;
+            border-color: #3E2723;
+        }
+        
+        .shop {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .shop h3 {
+            font-family: 'Fredoka One', cursive;
+            color: #2E8B57;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .seeds {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .seed-btn {
+            background: #FFD700;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #8B4513;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .seed-btn:hover {
+            background: #FFC107;
+            transform: translateY(-2px);
+        }
+        
+        .seed-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .seed-btn.ultra-rare {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4, #FFEAA7);
+            background-size: 300% 300%;
+            animation: rainbow-glow 3s ease infinite;
+            color: white;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            border: 2px solid #FFD700;
+        }
+        
+        .seed-btn.ultra-rare:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+        
+        .seed-btn.mythical {
+            background: linear-gradient(45deg, #FF4757, #FF6B35, #F79F1F, #A3CB38, #00D2D3, #5352ED);
+            background-size: 400% 400%;
+            animation: mythical-pulse 2s ease infinite;
+            color: white;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .seed-btn.mythical:hover {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 12px 30px rgba(255, 71, 87, 0.6);
+        }
+        
+        .seed-btn.cosmic {
+            background: linear-gradient(45deg, #0F0F23, #2E1065, #5B2C6F, #A17C6B, #FFD23F);
+            background-size: 500% 500%;
+            animation: cosmic-swirl 4s ease infinite;
+            color: #FFD700;
+            font-weight: 800;
+            text-shadow: 0 0 10px #FFD700;
+            border: 4px solid #A17C6B;
+            box-shadow: 0 0 30px rgba(161, 124, 107, 0.8);
+        }
+        
+        .seed-btn.cosmic:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 40px rgba(46, 16, 101, 0.8);
+        }
+        
+        .seed-btn.ultimate {
+            background: linear-gradient(45deg, #000000, #434343, #FFD700, #FFFFFF, #FFD700, #434343, #000000);
+            background-size: 600% 600%;
+            animation: ultimate-power 3s ease infinite;
+            color: #FFD700;
+            font-weight: 900;
+            text-shadow: 0 0 15px #FFD700, 0 0 30px #FFD700;
+            border: 5px solid #FFD700;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .seed-btn.ultimate:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: ultimate-shine 2s ease infinite;
+        }
+        
+        .seed-btn.ultimate:hover {
+            transform: translateY(-6px) scale(1.12);
+            box-shadow: 0 20px 50px rgba(255, 215, 0, 1);
+        }
+        
+        .seed-btn.divine {
+            background: linear-gradient(45deg, #001122, #003366, #0066CC, #00CCFF, #FFFFFF, #00CCFF, #0066CC, #003366, #001122);
+            background-size: 800% 800%;
+            animation: divine-ocean 5s ease infinite;
+            color: #00CCFF;
+            font-weight: 900;
+            text-shadow: 0 0 20px #00CCFF, 0 0 40px #FFFFFF;
+            border: 6px solid #00CCFF;
+            box-shadow: 0 0 60px rgba(0, 204, 255, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .seed-btn.divine:before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            animation: divine-pulse 3s ease infinite;
+        }
+        
+        .seed-btn.divine:hover {
+            transform: translateY(-8px) scale(1.15);
+            box-shadow: 0 25px 60px rgba(0, 204, 255, 1);
+        }
+        
+        .seed-btn.transcendent {
+            background: linear-gradient(45deg, #000000, #1a0033, #330066, #6600cc, #cc00ff, #ff00cc, #cc0066, #660033, #330000, #000000);
+            background-size: 1000% 1000%;
+            animation: transcendent-void 6s ease infinite;
+            color: #FF00FF;
+            font-weight: 900;
+            text-shadow: 0 0 25px #FF00FF, 0 0 50px #CC00FF, 0 0 75px #6600CC;
+            border: 8px solid #FF00FF;
+            box-shadow: 0 0 80px rgba(255, 0, 255, 1), inset 0 0 20px rgba(255, 0, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .seed-btn.transcendent:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,0,255,0.2) 50%, transparent 70%);
+            animation: transcendent-sweep 4s ease infinite;
+        }
+        
+        .seed-btn.transcendent:hover {
+            transform: translateY(-10px) scale(1.18);
+            box-shadow: 0 30px 80px rgba(255, 0, 255, 1), inset 0 0 30px rgba(255, 0, 255, 0.5);
+        }
+        
+        @keyframes divine-ocean {
+            0% { background-position: 0% 50%; }
+            20% { background-position: 100% 50%; }
+            40% { background-position: 50% 100%; }
+            60% { background-position: 0% 50%; }
+            80% { background-position: 50% 0%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes divine-pulse {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1) rotate(180deg); opacity: 0.5; }
+            100% { transform: scale(2) rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes transcendent-void {
+            0% { background-position: 0% 0%; }
+            16% { background-position: 100% 0%; }
+            32% { background-position: 100% 100%; }
+            48% { background-position: 0% 100%; }
+            64% { background-position: 0% 50%; }
+            80% { background-position: 50% 0%; }
+            100% { background-position: 0% 0%; }
+        }
+        
+        @keyframes transcendent-sweep {
+            0% { transform: translateX(-100%) rotate(0deg); }
+            50% { transform: translateX(100%) rotate(180deg); }
+            100% { transform: translateX(-100%) rotate(360deg); }
+        }
+        
+        @keyframes rainbow-glow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes mythical-pulse {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 50% 100%; }
+            75% { background-position: 0% 50%; }
+            100% { background-position: 50% 0%; }
+        }
+        
+        @keyframes cosmic-swirl {
+            0% { background-position: 0% 0%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        
+        @keyframes ultimate-power {
+            0% { background-position: 0% 50%; }
+            33% { background-position: 100% 50%; }
+            66% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes ultimate-shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 600;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-item {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .garden-grid {
+                grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+                gap: 8px;
+                padding: 15px;
+            }
+            
+            .plot {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🌱 Grow Your Garden 🌱</h1>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span>💰</span>
+                    <span>Coins: <span id="coins">50</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>🌱</span>
+                    <span>Plants: <span id="plantCount">0</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>🏆</span>
+                    <span>Level: <span id="level">1</span></span>
+                </div>
+            </div>
+            
+            <div class="tools">
+                <button class="tool-btn" id="waterTool">
+                    <span>💧</span>
+                    <span>Water</span>
+                </button>
+                <button class="tool-btn" id="harvestTool">
+                    <span>✂️</span>
+                    <span>Harvest</span>
+                </button>
+                <button class="tool-btn" id="clearTool">
+                    <span>🧹</span>
+                    <span>Clear</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="garden-grid" id="garden">
+            <!-- Garden plots will be generated here -->
+        </div>
+        
+        <div class="shop">
+            <h3>🏪 Seed Shop</h3>
+            <div class="seeds">
+                <button class="seed-btn" data-seed="mushroom" data-cost="8" data-value="20">
+                    🍄 Mushroom (8 coins)
+                </button>
+                <button class="seed-btn" data-seed="carrot" data-cost="10" data-value="25">
+                    🥕 Carrot (10 coins)
+                </button>
+                <button class="seed-btn" data-seed="potato" data-cost="12" data-value="30">
+                    🥔 Potato (12 coins)
+                </button>
+                <button class="seed-btn" data-seed="tomato" data-cost="15" data-value="35">
+                    🍅 Tomato (15 coins)
+                </button>
+                <button class="seed-btn" data-seed="pepper" data-cost="18" data-value="45">
+                    🌶️ Pepper (18 coins)
+                </button>
+                <button class="seed-btn" data-seed="corn" data-cost="20" data-value="50">
+                    🌽 Corn (20 coins)
+                </button>
+                <button class="seed-btn" data-seed="broccoli" data-cost="22" data-value="55">
+                    🥦 Broccoli (22 coins)
+                </button>
+                <button class="seed-btn" data-seed="strawberry" data-cost="25" data-value="60">
+                    🍓 Strawberry (25 coins)
+                </button>
+                <button class="seed-btn" data-seed="sunflower" data-cost="30" data-value="75">
+                    🌻 Sunflower (30 coins)
+                </button>
+                <button class="seed-btn" data-seed="eggplant" data-cost="35" data-value="80">
+                    🍆 Eggplant (35 coins)
+                </button>
+                <button class="seed-btn" data-seed="pumpkin" data-cost="40" data-value="100">
+                    🎃 Pumpkin (40 coins)
+                </button>
+                <button class="seed-btn" data-seed="watermelon" data-cost="50" data-value="150">
+                    🍉 Watermelon (50 coins)
+                </button>
+                <button class="seed-btn ultra-rare" data-seed="dragon_fruit" data-cost="100" data-value="300">
+                    🐉 Dragon Fruit (100 coins)
+                </button>
+                <button class="seed-btn ultra-rare" data-seed="golden_apple" data-cost="150" data-value="500">
+                    🍎✨ Golden Apple (150 coins)
+                </button>
+                <button class="seed-btn ultra-rare" data-seed="crystal_flower" data-cost="200" data-value="750">
+                    💎🌸 Crystal Flower (200 coins)
+                </button>
+                <button class="seed-btn ultra-rare" data-seed="rainbow_rose" data-cost="300" data-value="1000">
+                    🌈🌹 Rainbow Rose (300 coins)
+                </button>
+                <button class="seed-btn ultra-rare" data-seed="star_fruit" data-cost="500" data-value="2000">
+                    ⭐🍇 Star Fruit (500 coins)
+                </button>
+                <button class="seed-btn mythical" data-seed="phoenix_flower" data-cost="750" data-value="3000">
+                    🔥🌺 Phoenix Flower (750 coins)
+                </button>
+                <button class="seed-btn mythical" data-seed="ice_lotus" data-cost="1000" data-value="4000">
+                    ❄️🌸 Ice Lotus (1000 coins)
+                </button>
+                <button class="seed-btn mythical" data-seed="thunder_bloom" data-cost="1250" data-value="5000">
+                    ⚡🌻 Thunder Bloom (1250 coins)
+                </button>
+                <button class="seed-btn mythical" data-seed="moonbeam_orchid" data-cost="1500" data-value="6000">
+                    🌙✨ Moonbeam Orchid (1500 coins)
+                </button>
+                <button class="seed-btn cosmic" data-seed="galaxy_rose" data-cost="2000" data-value="8000">
+                    🌌🌹 Galaxy Rose (2000 coins)
+                </button>
+                <button class="seed-btn cosmic" data-seed="stellar_crystal" data-cost="2500" data-value="10000">
+                    🌟💎 Stellar Crystal (2500 coins)
+                </button>
+                <button class="seed-btn cosmic" data-seed="prismatic_lightning" data-cost="3000" data-value="12000">
+                    🌈⚡ Prismatic Lightning (3000 coins)
+                </button>
+                <button class="seed-btn ultimate" data-seed="world_tree" data-cost="5000" data-value="25000">
+                    🌍🔮 World Tree Seed (5000 coins)
+                </button>
+                <button class="seed-btn divine" data-seed="ocean_pearl" data-cost="7500" data-value="30000">
+                    🌊💎 Ocean Pearl (7500 coins)
+                </button>
+                <button class="seed-btn divine" data-seed="volcano_bloom" data-cost="10000" data-value="40000">
+                    🌋🔥 Volcano Bloom (10000 coins)
+                </button>
+                <button class="seed-btn divine" data-seed="storm_seed" data-cost="12500" data-value="50000">
+                    🌪️⚡ Storm Seed (12500 coins)
+                </button>
+                <button class="seed-btn divine" data-seed="royal_crown" data-cost="15000" data-value="60000">
+                    👑✨ Royal Crown (15000 coins)
+                </button>
+                <button class="seed-btn divine" data-seed="angels_breath" data-cost="20000" data-value="80000">
+                    🕊️💫 Angel's Breath (20000 coins)
+                </button>
+                <button class="seed-btn transcendent" data-seed="unicorn_blossom" data-cost="25000" data-value="100000">
+                    🦄🌈 Unicorn Blossom (25000 coins)
+                </button>
+                <button class="seed-btn transcendent" data-seed="quantum_flower" data-cost="35000" data-value="140000">
+                    ⚛️🔮 Quantum Flower (35000 coins)
+                </button>
+                <button class="seed-btn transcendent" data-seed="black_hole_rose" data-cost="50000" data-value="200000">
+                    🌌🕳️ Black Hole Rose (50000 coins)
+                </button>
+                <button class="seed-btn transcendent" data-seed="universal_seed" data-cost="75000" data-value="300000">
+                    🌟🌍 Universal Seed (75000 coins)
+                </button>
+                <button class="seed-btn transcendent" data-seed="infinity_crystal" data-cost="100000" data-value="500000">
+                    ♾️💎 Infinity Crystal (100000 coins)
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        class GardenGame {
+            constructor() {
+                this.coins = 50;
+                this.plantCount = 0;
+                this.level = 1;
+                this.selectedTool = null;
+                this.selectedSeed = null;
+                this.plots = [];
+                this.gridSize = 64; // 8x8 grid
+                
+                this.seedTypes = {
+                    carrot: { emoji: '🥕', growTime: 3000, cost: 10, value: 25 },
+                    tomato: { emoji: '🍅', growTime: 5000, cost: 15, value: 35 },
+                    corn: { emoji: '🌽', growTime: 7000, cost: 20, value: 50 },
+                    sunflower: { emoji: '🌻', growTime: 10000, cost: 30, value: 75 },
+                    potato: { emoji: '🥔', growTime: 4000, cost: 12, value: 30 },
+                    pumpkin: { emoji: '🎃', growTime: 12000, cost: 40, value: 100 },
+                    strawberry: { emoji: '🍓', growTime: 6000, cost: 25, value: 60 },
+                    eggplant: { emoji: '🍆', growTime: 8000, cost: 35, value: 80 },
+                    pepper: { emoji: '🌶️', growTime: 5500, cost: 18, value: 45 },
+                    broccoli: { emoji: '🥦', growTime: 6500, cost: 22, value: 55 },
+                    mushroom: { emoji: '🍄', growTime: 2000, cost: 8, value: 20 },
+                    watermelon: { emoji: '🍉', growTime: 15000, cost: 50, value: 150 },
+                    dragon_fruit: { emoji: '🐉', growTime: 20000, cost: 100, value: 300 },
+                    golden_apple: { emoji: '🍎✨', growTime: 25000, cost: 150, value: 500 },
+                    crystal_flower: { emoji: '💎🌸', growTime: 30000, cost: 200, value: 750 },
+                    rainbow_rose: { emoji: '🌈🌹', growTime: 40000, cost: 300, value: 1000 },
+                    star_fruit: { emoji: '⭐🍇', growTime: 60000, cost: 500, value: 2000 },
+                    phoenix_flower: { emoji: '🔥🌺', growTime: 75000, cost: 750, value: 3000 },
+                    ice_lotus: { emoji: '❄️🌸', growTime: 90000, cost: 1000, value: 4000 },
+                    thunder_bloom: { emoji: '⚡🌻', growTime: 105000, cost: 1250, value: 5000 },
+                    moonbeam_orchid: { emoji: '🌙✨', growTime: 120000, cost: 1500, value: 6000 },
+                    galaxy_rose: { emoji: '🌌🌹', growTime: 150000, cost: 2000, value: 8000 },
+                    stellar_crystal: { emoji: '🌟💎', growTime: 180000, cost: 2500, value: 10000 },
+                    prismatic_lightning: { emoji: '🌈⚡', growTime: 210000, cost: 3000, value: 12000 },
+                    world_tree: { emoji: '🌍🔮', growTime: 300000, cost: 5000, value: 25000 },
+                    ocean_pearl: { emoji: '🌊💎', growTime: 360000, cost: 7500, value: 30000 },
+                    volcano_bloom: { emoji: '🌋🔥', growTime: 420000, cost: 10000, value: 40000 },
+                    storm_seed: { emoji: '🌪️⚡', growTime: 480000, cost: 12500, value: 50000 },
+                    royal_crown: { emoji: '👑✨', growTime: 540000, cost: 15000, value: 60000 },
+                    angels_breath: { emoji: '🕊️💫', growTime: 600000, cost: 20000, value: 80000 },
+                    unicorn_blossom: { emoji: '🦄🌈', growTime: 660000, cost: 25000, value: 100000 },
+                    quantum_flower: { emoji: '⚛️🔮', growTime: 720000, cost: 35000, value: 140000 },
+                    black_hole_rose: { emoji: '🌌🕳️', growTime: 780000, cost: 50000, value: 200000 },
+                    universal_seed: { emoji: '🌟🌍', growTime: 840000, cost: 75000, value: 300000 },
+                    infinity_crystal: { emoji: '♾️💎', growTime: 900000, cost: 100000, value: 500000 }
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.createGarden();
+                this.bindEvents();
+                this.updateUI();
+            }
+            
+            createGarden() {
+                const garden = document.getElementById('garden');
+                garden.innerHTML = '';
+                
+                for (let i = 0; i < this.gridSize; i++) {
+                    const plot = document.createElement('div');
+                    plot.className = 'plot';
+                    plot.dataset.index = i;
+                    garden.appendChild(plot);
+                    
+                    this.plots[i] = {
+                        element: plot,
+                        state: 'empty', // empty, planted, growing, ready, watered
+                        seedType: null,
+                        plantedTime: null,
+                        watered: false
+                    };
+                }
+            }
+            
+            bindEvents() {
+                // Tool selection
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.selectedTool = btn.id.replace('Tool', '');
+                        this.selectedSeed = null;
+                    });
+                });
+                
+                // Seed selection
+                document.querySelectorAll('.seed-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const seedType = btn.dataset.seed;
+                        const cost = parseInt(btn.dataset.cost);
+                        
+                        if (this.coins >= cost) {
+                            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                            this.selectedSeed = seedType;
+                            this.selectedTool = null;
+                            this.showNotification(`Selected ${seedType} seeds! Click on empty plots to plant.`);
+                        } else {
+                            this.showNotification('Not enough coins!', 'error');
+                        }
+                    });
+                });
+                
+                // Plot interaction
+                document.getElementById('garden').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('plot')) {
+                        const index = parseInt(e.target.dataset.index);
+                        this.handlePlotClick(index);
+                    }
+                });
+            }
+            
+            handlePlotClick(index) {
+                const plot = this.plots[index];
+                
+                if (this.selectedSeed && plot.state === 'empty') {
+                    this.plantSeed(index, this.selectedSeed);
+                } else if (this.selectedTool === 'water' && (plot.state === 'planted' || plot.state === 'growing')) {
+                    this.waterPlot(index);
+                } else if (this.selectedTool === 'harvest' && plot.state === 'ready') {
+                    this.harvestPlot(index);
+                } else if (this.selectedTool === 'clear' && plot.state !== 'empty') {
+                    this.clearPlot(index);
+                }
+            }
+            
+            plantSeed(index, seedType) {
+                const plot = this.plots[index];
+                const seed = this.seedTypes[seedType];
+                
+                if (this.coins >= seed.cost) {
+                    this.coins -= seed.cost;
+                    plot.state = 'planted';
+                    plot.seedType = seedType;
+                    plot.plantedTime = Date.now();
+                    plot.element.innerHTML = '🌱';
+                    
+                    this.plantCount++;
+                    this.updateUI();
+                    // Special notifications for rare seeds
+                if (['dragon_fruit', 'golden_apple', 'crystal_flower', 'rainbow_rose', 'star_fruit'].includes(seedType)) {
+                    this.showNotification(`✨ ULTRA RARE! Planted ${seedType}! ✨`);
+                } else if (['phoenix_flower', 'ice_lotus', 'thunder_bloom', 'moonbeam_orchid'].includes(seedType)) {
+                    this.showNotification(`🔥 MYTHICAL! Planted ${seedType}! 🔥`);
+                } else if (['galaxy_rose', 'stellar_crystal', 'prismatic_lightning'].includes(seedType)) {
+                    this.showNotification(`🌌 COSMIC! Planted ${seedType}! 🌌`);
+                } else if (seedType === 'world_tree') {
+                    this.showNotification(`🌍 ULTIMATE! Planted World Tree! The most powerful seed! 🌍`);
+                } else if (['ocean_pearl', 'volcano_bloom', 'storm_seed', 'royal_crown', 'angels_breath'].includes(seedType)) {
+                    this.showNotification(`🌊 DIVINE! Planted ${seedType}! Blessed by the gods! 🌊`);
+                } else if (['unicorn_blossom', 'quantum_flower', 'black_hole_rose', 'universal_seed', 'infinity_crystal'].includes(seedType)) {
+                    this.showNotification(`♾️ TRANSCENDENT! Planted ${seedType}! Beyond mortal comprehension! ♾️`);
+                } else {
+                    this.showNotification(`Planted ${seedType}!`);
+                }
+                    
+                    // Start growing
+                    setTimeout(() => {
+                        if (plot.state === 'planted' || plot.state === 'growing') {
+                            this.growPlant(index);
+                        }
+                    }, seed.growTime);
+                    
+                    this.selectedSeed = null;
+                } else {
+                    this.showNotification('Not enough coins!', 'error');
+                }
+            }
+            
+            waterPlot(index) {
+                const plot = this.plots[index];
+                if (!plot.watered && (plot.state === 'planted' || plot.state === 'growing')) {
+                    plot.watered = true;
+                    plot.element.classList.add('watered');
+                    this.showNotification('Plant watered! 💧');
+                    
+                    // Watered plants grow 50% faster
+                    if (plot.state === 'planted') {
+                        const seed = this.seedTypes[plot.seedType];
+                        const remainingTime = seed.growTime * 0.5;
+                        
+                        setTimeout(() => {
+                            if (plot.state === 'planted' || plot.state === 'growing') {
+                                this.growPlant(index);
+                            }
+                        }, remainingTime);
+                    }
+                }
+            }
+            
+            growPlant(index) {
+                const plot = this.plots[index];
+                const seed = this.seedTypes[plot.seedType];
+                
+                plot.state = 'ready';
+                plot.element.innerHTML = seed.emoji;
+                
+                // Special effects for rare plants
+                if (['dragon_fruit', 'golden_apple', 'crystal_flower', 'rainbow_rose', 'star_fruit'].includes(plot.seedType)) {
+                    plot.element.style.animation = 'bounce 0.5s ease, rainbow-glow 2s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 10px gold)';
+                    this.showNotification(`✨ ULTRA RARE ${plot.seedType} is ready to harvest! ✨`);
+                } else if (['phoenix_flower', 'ice_lotus', 'thunder_bloom', 'moonbeam_orchid'].includes(plot.seedType)) {
+                    plot.element.style.animation = 'bounce 0.5s ease, mythical-pulse 2s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 15px #FF4757)';
+                    this.showNotification(`🔥 MYTHICAL ${plot.seedType} is ready to harvest! 🔥`);
+                } else if (['galaxy_rose', 'stellar_crystal', 'prismatic_lightning'].includes(plot.seedType)) {
+                    plot.element.style.animation = 'bounce 0.5s ease, cosmic-swirl 4s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 20px #A17C6B)';
+                    this.showNotification(`🌌 COSMIC ${plot.seedType} is ready to harvest! 🌌`);
+                } else if (plot.seedType === 'world_tree') {
+                    plot.element.style.animation = 'bounce 0.5s ease, ultimate-power 3s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 30px #FFD700)';
+                    this.showNotification(`🌍 ULTIMATE WORLD TREE is ready to harvest! 🌍`);
+                } else if (['ocean_pearl', 'volcano_bloom', 'storm_seed', 'royal_crown', 'angels_breath'].includes(plot.seedType)) {
+                    plot.element.style.animation = 'bounce 0.5s ease, divine-ocean 5s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 25px #00CCFF)';
+                    this.showNotification(`🌊 DIVINE ${plot.seedType} is ready to harvest! 🌊`);
+                } else if (['unicorn_blossom', 'quantum_flower', 'black_hole_rose', 'universal_seed', 'infinity_crystal'].includes(plot.seedType)) {
+                    plot.element.style.animation = 'bounce 0.5s ease, transcendent-void 6s ease infinite';
+                    plot.element.style.filter = 'drop-shadow(0 0 35px #FF00FF)';
+                    this.showNotification(`♾️ TRANSCENDENT ${plot.seedType} is ready to harvest! ♾️`);
+                } else {
+                    plot.element.style.animation = 'bounce 0.5s ease';
+                    this.showNotification(`${plot.seedType} is ready to harvest!`);
+                }
+                
+                setTimeout(() => {
+                    plot.element.style.animation = '';
+                }, 500);
+            }
+            
+            harvestPlot(index) {
+                const plot = this.plots[index];
+                const seed = this.seedTypes[plot.seedType];
+                
+                let earnings = seed.value;
+                if (plot.watered) {
+                    earnings = Math.floor(earnings * 1.5); // Bonus for watered plants
+                }
+                
+                this.coins += earnings;
+                this.plantCount--;
+                
+                // Reset plot
+                plot.state = 'empty';
+                plot.seedType = null;
+                plot.plantedTime = null;
+                plot.watered = false;
+                plot.element.innerHTML = '';
+                plot.element.classList.remove('watered');
+                
+                this.updateUI();
+                
+                // Special harvest notifications for rare plants
+                if (['dragon_fruit', 'golden_apple', 'crystal_flower', 'rainbow_rose', 'star_fruit'].includes(plot.seedType)) {
+                    this.showNotification(`🎉 ULTRA RARE HARVEST! +${earnings} coins! 🎉`);
+                } else if (['phoenix_flower', 'ice_lotus', 'thunder_bloom', 'moonbeam_orchid'].includes(plot.seedType)) {
+                    this.showNotification(`🔥 MYTHICAL HARVEST! +${earnings} coins! 🔥`);
+                } else if (['galaxy_rose', 'stellar_crystal', 'prismatic_lightning'].includes(plot.seedType)) {
+                    this.showNotification(`🌌 COSMIC HARVEST! +${earnings} coins! 🌌`);
+                } else if (plot.seedType === 'world_tree') {
+                    this.showNotification(`🌍 ULTIMATE HARVEST! +${earnings} coins! LEGENDARY! 🌍`);
+                } else if (['ocean_pearl', 'volcano_bloom', 'storm_seed', 'royal_crown', 'angels_breath'].includes(plot.seedType)) {
+                    this.showNotification(`🌊 DIVINE HARVEST! +${earnings} coins! BLESSED BY THE GODS! 🌊`);
+                } else if (['unicorn_blossom', 'quantum_flower', 'black_hole_rose', 'universal_seed', 'infinity_crystal'].includes(plot.seedType)) {
+                    this.showNotification(`♾️ TRANSCENDENT HARVEST! +${earnings} coins! REALITY BENDING! ♾️`);
+                } else {
+                    this.showNotification(`Harvested! +${earnings} coins`);
+                }
+                
+                // Level up check
+                if (this.coins >= this.level * 100) {
+                    this.levelUp();
+                }
+            }
+            
+            clearPlot(index) {
+                const plot = this.plots[index];
+                if (plot.state !== 'empty') {
+                    if (plot.state === 'planted' || plot.state === 'growing') {
+                        this.plantCount--;
+                    }
+                    
+                    plot.state = 'empty';
+                    plot.seedType = null;
+                    plot.plantedTime = null;
+                    plot.watered = false;
+                    plot.element.innerHTML = '';
+                    plot.element.classList.remove('watered');
+                    
+                    this.updateUI();
+                    this.showNotification('Plot cleared!');
+                }
+            }
+            
+            levelUp() {
+                this.level++;
+                this.showNotification(`🎉 Level Up! You're now level ${this.level}!`);
+                
+                // Unlock new features or give bonuses
+                if (this.level === 2) {
+                    this.showNotification('New achievement: Experienced Gardener!');
+                }
+            }
+            
+            updateUI() {
+                document.getElementById('coins').textContent = this.coins;
+                document.getElementById('plantCount').textContent = this.plantCount;
+                document.getElementById('level').textContent = this.level;
+                
+                // Update seed button states
+                document.querySelectorAll('.seed-btn').forEach(btn => {
+                    const cost = parseInt(btn.dataset.cost);
+                    btn.disabled = this.coins < cost;
+                });
+            }
+            
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+        
+        // Start the game
+        const game = new GardenGame();
+        
+        // Add some CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bounce {
+                0%, 20%, 60%, 100% { transform: translateY(0); }
+                40% { transform: translateY(-10px); }
+                80% { transform: translateY(-5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b20bd002bf781e',t:'MTc1NDUyMDEzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
